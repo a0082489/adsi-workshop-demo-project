@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,7 +27,7 @@ class PdfExportServiceTest {
         var records = List.of(
                 new EmployeeMonthlyRecord(
                         UUID.randomUUID(), "Tanaka Taro", "Engineering",
-                        20, 9600, 480, 3)
+                        20, 9600, 480, 3, new BigDecimal("1.0"))
         );
 
         // Act

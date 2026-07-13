@@ -7,6 +7,7 @@ import com.example.attendance.department.entity.Department;
 import com.example.attendance.employee.entity.Employee;
 import com.example.attendance.employee.entity.Role;
 import com.example.attendance.employee.repository.EmployeeRepository;
+import com.example.attendance.leave.repository.LeaveRequestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class ReportServiceTest {
     @Mock
     private EmployeeRepository employeeRepository;
 
+    @Mock
+    private LeaveRequestRepository leaveRequestRepository;
+
     private ReportServiceImpl service;
 
     private Department engineering;
@@ -42,7 +46,7 @@ class ReportServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ReportServiceImpl(attendanceRecordRepository, employeeRepository);
+        service = new ReportServiceImpl(attendanceRecordRepository, employeeRepository, leaveRequestRepository);
 
         engineering = Department.builder()
                 .id(UUID.randomUUID())
@@ -99,6 +103,8 @@ class ReportServiceTest {
         when(attendanceRecordRepository.findByEmployeeIdInAndWorkDateBetween(
                 any(), eq(LocalDate.of(2025, 1, 1)), eq(LocalDate.of(2025, 1, 31))))
                 .thenReturn(List.of(record1, record2));
+        when(leaveRequestRepository.findByEmployeeIdsAndStatusAndDateRange(
+                any(), any(), any(), any())).thenReturn(List.of());
 
         // Act
         var result = service.getMonthlyReport("2025-01", null);
@@ -128,6 +134,8 @@ class ReportServiceTest {
         when(attendanceRecordRepository.findByEmployeeIdInAndWorkDateBetween(
                 any(), eq(LocalDate.of(2025, 1, 1)), eq(LocalDate.of(2025, 1, 31))))
                 .thenReturn(List.of());
+        when(leaveRequestRepository.findByEmployeeIdsAndStatusAndDateRange(
+                any(), any(), any(), any())).thenReturn(List.of());
 
         // Act
         var result = service.getMonthlyReport("2025-01", engineering.getId());
