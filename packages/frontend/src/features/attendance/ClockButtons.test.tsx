@@ -1,6 +1,6 @@
 import { render, within } from "@testing-library/react";
 import { createElement } from "react";
-import { type Mock, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 import { ClockButtons } from "./ClockButtons";
 import { useClockIn, useClockOut, useTodayStatus } from "./useAttendance";
 

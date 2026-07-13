@@ -46,14 +46,20 @@ export interface TeamMemberSummaryResponse {
   absentDays: number;
 }
 
-export function clockIn(employeeId: string, memo?: string | null): Promise<AttendanceRecordResponse> {
+export function clockIn(
+  employeeId: string,
+  memo?: string | null,
+): Promise<AttendanceRecordResponse> {
   return apiClient.post<AttendanceRecordResponse>(
     `/api/attendance/clock-in?employeeId=${employeeId}`,
     memo != null ? { memo } : undefined,
   );
 }
 
-export function clockOut(employeeId: string, memo?: string | null): Promise<AttendanceRecordResponse> {
+export function clockOut(
+  employeeId: string,
+  memo?: string | null,
+): Promise<AttendanceRecordResponse> {
   return apiClient.post<AttendanceRecordResponse>(
     `/api/attendance/clock-out?employeeId=${employeeId}`,
     memo != null ? { memo } : undefined,
