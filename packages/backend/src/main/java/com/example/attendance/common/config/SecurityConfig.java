@@ -103,6 +103,14 @@ public class SecurityConfig {
             .requestMatchers("/api/corrections/*/approve").authenticated()
             .requestMatchers("/api/corrections/*/reject").authenticated()
 
+            .requestMatchers(HttpMethod.POST, "/api/leaves").authenticated()
+            .requestMatchers(HttpMethod.GET, "/api/leaves").authenticated()
+            .requestMatchers(HttpMethod.GET, "/api/leaves/balance").authenticated()
+            .requestMatchers(HttpMethod.GET, "/api/leaves/pending").authenticated()
+            .requestMatchers("/api/leaves/*/cancel").authenticated()
+            .requestMatchers("/api/leaves/*/approve").authenticated()
+            .requestMatchers("/api/leaves/*/reject").authenticated()
+
             .requestMatchers("/api/employees/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.POST, "/api/departments").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/api/departments/{id}").hasRole("ADMIN")
