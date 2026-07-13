@@ -277,7 +277,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             previousValue = record.getClockOutMemo();
             record.setClockOutMemo(newValue);
         } else {
-            throw new IllegalArgumentException("Invalid field: " + field);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid field: " + field);
         }
 
         var history = MemoChangeHistory.builder()
@@ -294,9 +294,14 @@ public class AttendanceServiceImpl implements AttendanceService {
         return AttendanceRecordResponse.from(saved);
     }
 
+    @Override
+    public List<MemoChangeHistory> getMemoHistory(UUID recordId) {
+        return memoChangeHistoryRepository.findByAttendanceRecordIdOrderByCreatedAtDesc(recordId);
+    }
+
     private void validateMemoLength(String memo) {
         if (memo != null && memo.length() > MEMO_MAX_LENGTH) {
-            throw new IllegalArgumentException(
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Memo must be %d characters or less".formatted(MEMO_MAX_LENGTH));
         }
     }

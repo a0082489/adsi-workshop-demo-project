@@ -122,7 +122,7 @@ class AttendanceMemoServiceTest {
 
             // Act & Assert
             assertThatThrownBy(() -> service.clockIn(employee.getId(), longMemo))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(ResponseStatusException.class);
         }
     }
 
