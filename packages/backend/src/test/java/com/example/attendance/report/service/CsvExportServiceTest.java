@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
@@ -27,10 +28,10 @@ class CsvExportServiceTest {
         var records = List.of(
                 new EmployeeMonthlyRecord(
                         UUID.randomUUID(), "田中太郎", "Engineering",
-                        20, 9600, 480, 3),
+                        20, 9600, 480, 3, new BigDecimal("2.0")),
                 new EmployeeMonthlyRecord(
                         UUID.randomUUID(), "鈴木花子", "Sales",
-                        22, 10560, 0, 1)
+                        22, 10560, 0, 1, BigDecimal.ZERO)
         );
 
         // Act
@@ -38,9 +39,9 @@ class CsvExportServiceTest {
         var csv = new String(bytes, StandardCharsets.UTF_8);
 
         // Assert
-        assertThat(csv).contains("社員名,部署,出勤日数,勤務時間（分）,残業時間（分）,欠勤日数");
-        assertThat(csv).contains("田中太郎,Engineering,20,9600,480,3");
-        assertThat(csv).contains("鈴木花子,Sales,22,10560,0,1");
+        assertThat(csv).contains("社員名,部署,出勤日数,勤務時間（分）,残業時間（分）,欠勤日数,有給日数");
+        assertThat(csv).contains("田中太郎,Engineering,20,9600,480,3,2.0");
+        assertThat(csv).contains("鈴木花子,Sales,22,10560,0,1,0");
     }
 
     @Test
@@ -50,7 +51,7 @@ class CsvExportServiceTest {
         var records = List.of(
                 new EmployeeMonthlyRecord(
                         UUID.randomUUID(), "田中太郎", "Engineering",
-                        20, 9600, 480, 3)
+                        20, 9600, 480, 3, new BigDecimal("1.5"))
         );
 
         // Act

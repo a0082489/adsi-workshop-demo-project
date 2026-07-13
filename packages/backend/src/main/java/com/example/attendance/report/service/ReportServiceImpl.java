@@ -5,13 +5,18 @@ import com.example.attendance.attendance.entity.AttendanceRecord;
 import com.example.attendance.attendance.repository.AttendanceRecordRepository;
 import com.example.attendance.employee.entity.Employee;
 import com.example.attendance.employee.repository.EmployeeRepository;
+import com.example.attendance.leave.entity.LeaveRequest;
+import com.example.attendance.leave.entity.LeaveStatus;
+import com.example.attendance.leave.repository.LeaveRequestRepository;
 import com.example.attendance.report.dto.EmployeeMonthlyRecord;
 import com.example.attendance.report.dto.MonthlyReportResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -24,12 +29,15 @@ public class ReportServiceImpl implements ReportService {
 
     private final AttendanceRecordRepository attendanceRecordRepository;
     private final EmployeeRepository employeeRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
 
     public ReportServiceImpl(
             AttendanceRecordRepository attendanceRecordRepository,
-            EmployeeRepository employeeRepository) {
+            EmployeeRepository employeeRepository,
+            LeaveRequestRepository leaveRequestRepository) {
         this.attendanceRecordRepository = attendanceRecordRepository;
         this.employeeRepository = employeeRepository;
+        this.leaveRequestRepository = leaveRequestRepository;
     }
 
     @Override
@@ -53,6 +61,11 @@ public class ReportServiceImpl implements ReportService {
 
         int weekdaysInMonth = countWeekdays(yearMonth);
 
+        var approvedLeaves = leaveRequestRepository.findByEmployeeIdsAndStatusAndDateRange(
+                employeeIds, LeaveStatus.APPROVED, start, end);
+        var leavesByEmployee = approvedLeaves.stream()
+                .collect(Collectors.groupingBy(r -> r.getRequester().getId()));
+
         var records = employees.stream()
                 .map(emp -> {
                     var empRecords = byEmployee.getOrDefault(emp.getId(), List.of());
@@ -67,7 +80,12 @@ public class ReportServiceImpl implements ReportService {
                         totalWorkMinutes += duration.workMinutes();
                         totalOvertimeMinutes += duration.overtimeMinutes();
                     }
-                    int absentDays = Math.max(0, weekdaysInMonth - workDays);
+
+                    var empLeaves = leavesByEmployee.getOrDefault(emp.getId(), List.of());
+                    BigDecimal leaveDays = calculateLeaveDaysInMonth(empLeaves, start, end);
+
+                    int absentDays = Math.max(0,
+                            weekdaysInMonth - workDays - leaveDays.intValue());
 
                     return new EmployeeMonthlyRecord(
                             emp.getId(),
@@ -76,7 +94,8 @@ public class ReportServiceImpl implements ReportService {
                             workDays,
                             totalWorkMinutes,
                             totalOvertimeMinutes,
-                            absentDays
+                            absentDays,
+                            leaveDays
                     );
                 })
                 .toList();
@@ -96,5 +115,32 @@ public class ReportServiceImpl implements ReportService {
             date = date.plusDays(1);
         }
         return count;
+    }
+
+    private BigDecimal calculateLeaveDaysInMonth(
+            List<LeaveRequest> leaves, LocalDate monthStart, LocalDate monthEnd) {
+        var total = BigDecimal.ZERO;
+        for (var leave : leaves) {
+            var effectiveStart = leave.getStartDate().isBefore(monthStart)
+                    ? monthStart : leave.getStartDate();
+            var effectiveEnd = leave.getEndDate().isAfter(monthEnd)
+                    ? monthEnd : leave.getEndDate();
+
+            if (leave.getLeaveType() != com.example.attendance.leave.entity.LeaveType.FULL_DAY) {
+                total = total.add(new BigDecimal("0.5"));
+            } else {
+                long weekdays = 0;
+                var current = effectiveStart;
+                while (!current.isAfter(effectiveEnd)) {
+                    var dow = current.getDayOfWeek();
+                    if (dow != DayOfWeek.SATURDAY && dow != DayOfWeek.SUNDAY) {
+                        weekdays++;
+                    }
+                    current = current.plusDays(1);
+                }
+                total = total.add(BigDecimal.valueOf(weekdays));
+            }
+        }
+        return total;
     }
 }

@@ -37,6 +37,27 @@ Phase C: 実装（Unit 05 / 06 並列）
     ▼          ▼
   Unit 05    Unit 06
   勤怠修正   月次集計
+    │
+    ▼
+Phase D-A: 有給インターフェース定義
+  - Flyway V7〜V8（leave_requests, leave_balances）
+  - Entity: LeaveRequest, LeaveBalance
+  - Enum: LeaveType, LeaveStatus
+  - Service interface: LeaveService, LeaveBalanceService
+  - DTO record 定義
+    │
+    ▼
+Phase D-B: 実装（Unit 07 / 08 並列）
+    │
+    ├──────────────┐
+    ▼              ▼
+  Unit 07        Unit 08
+  有給申請       有給残高
+    │              │
+    └──────┬───────┘
+           ▼
+Phase D-C: 統合（Unit 09）
+  Unit 09: 月次集計連携・勤怠履歴反映・初期データ
 ```
 
 ### Phase A で定義するもの
@@ -72,6 +93,9 @@ Phase C: 実装（Unit 05 / 06 並列）
 | 04 | [打刻・勤怠](unit_04_attendance.md) | B | attendance_records | clock-in/out, history, team, all |
 | 05 | [勤怠修正](unit_05_correction.md) | C | attendance_corrections | corrections, pending, approve, reject |
 | 06 | [月次集計・帳票](unit_06_report.md) | C | — | monthly, csv, pdf |
+| 07 | [有給休暇申請](unit_07_leave-request.md) | D-B | leave_requests | POST/GET/PATCH leaves |
+| 08 | [有給残高管理](unit_08_leave-balance.md) | D-B | leave_balances | GET leaves/balance |
+| 09 | [有給統合・月次集計連携](unit_09_leave-integration.md) | D-C | — | 既存 API 修正 |
 
 ## 実装順序
 
@@ -79,6 +103,9 @@ Phase C: 実装（Unit 05 / 06 並列）
 2. **Phase A** → インターフェース定義（Flyway V1〜V3 + Entity + Service interface + DTO）
 3. **Phase B: Unit 01〜04** → **並列実装**（Service 実装・Controller・テスト・Frontend）
 4. **Phase C: Unit 05 / 06** → **並列実装**（Flyway V4 + 修正・集計の実装）
+5. **Phase D-A** → 有給インターフェース定義（Flyway V7〜V8 + Entity + Enum + DTO）
+6. **Phase D-B: Unit 07 / 08** → **並列実装**（有給申請・有給残高）
+7. **Phase D-C: Unit 09** → 統合（月次集計連携・勤怠履歴反映・初期データ）
 
 ## Flyway マイグレーション順序
 
@@ -88,4 +115,9 @@ Phase C: 実装（Unit 05 / 06 並列）
 | V2 | `V2__create_employees.sql` | Phase A |
 | V3 | `V3__create_attendance_records.sql` | Phase A |
 | V4 | `V4__create_attendance_corrections.sql` | Phase C |
+| V5 | `V5__add_memo_columns.sql` | （実装済み） |
+| V6 | `V6__create_memo_change_history.sql` | （実装済み） |
+| V7 | `V7__create_leave_requests.sql` | Phase D-A |
+| V8 | `V8__create_leave_balances.sql` | Phase D-A |
 | V1000 | `V1000__seed_data.sql` | Phase B 完了後 |
+| V1001 | `V1001__seed_leave_data.sql` | Phase D-C |

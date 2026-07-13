@@ -3,6 +3,7 @@ package com.example.attendance.attendance.service;
 import com.example.attendance.attendance.domain.AttendanceStatus;
 import com.example.attendance.attendance.entity.AttendanceRecord;
 import com.example.attendance.attendance.repository.AttendanceRecordRepository;
+import com.example.attendance.attendance.repository.MemoChangeHistoryRepository;
 import com.example.attendance.department.entity.Department;
 import com.example.attendance.employee.entity.Employee;
 import com.example.attendance.employee.entity.Role;
@@ -43,6 +44,9 @@ class AttendanceServiceTest {
     private AttendanceRecordRepository attendanceRepository;
 
     @Mock
+    private MemoChangeHistoryRepository memoChangeHistoryRepository;
+
+    @Mock
     private EmployeeRepository employeeRepository;
 
     private AttendanceServiceImpl service;
@@ -53,7 +57,7 @@ class AttendanceServiceTest {
     @BeforeEach
     void setUp() {
         var clock = Clock.fixed(FIXED_INSTANT, ZONE_TOKYO);
-        service = new AttendanceServiceImpl(attendanceRepository, employeeRepository, clock);
+        service = new AttendanceServiceImpl(attendanceRepository, memoChangeHistoryRepository, employeeRepository, clock);
 
         department = Department.builder()
                 .id(UUID.randomUUID())
